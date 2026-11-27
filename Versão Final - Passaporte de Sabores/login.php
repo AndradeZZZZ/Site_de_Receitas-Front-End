@@ -1,0 +1,15 @@
+<?php
+session_start();
+if (!empty($_SESSION['usuario_id'])) { header('Location: index.php'); exit; }
+$erro='';
+if ($_SERVER['REQUEST_METHOD']==='POST') {
+  require __DIR__.'/db.php';
+  $email=trim(strtolower($_POST['email'] ?? '')); $senha=$_POST['senha'] ?? '';
+  if (!filter_var($email,FILTER_VALIDATE_EMAIL) || $senha==='') $erro='Informe um e-mail e uma senha válidos.';
+  else {
+    $stmt=$pdo->prepare('SELECT id,nome,email,senha FROM usuarios WHERE email=?'); $stmt->execute([$email]); $u=$stmt->fetch();
+    if ($u && password_verify($senha,$u['senha'])) { session_regenerate_id(true); $_SESSION['usuario_id']=$u['id']; $_SESSION['usuario_nome']=$u['nome']; $_SESSION['usuario_email']=$u['email']; header('Location: index.php'); exit; }
+    $erro='E-mail ou senha incorretos.';
+  }
+}
+?><!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Entrar | Passaporte de Sabores</title><link rel="stylesheet" href="css/style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body class="login-page"><main class="login-wrap"><section class="login-art"><div><div class="login-selo">PS</div><p class="eyebrow">Passaporte de Sabores</p><h1>Uma viagem pelo mundo começa à mesa.</h1><p>Entre para guardar seus pratos favoritos e continuar explorando sabores de diferentes culturas.</p></div><div><p>Descubra. Experimente. Compartilhe.</p></div></section><section class="login-form-area"><a class="marca" href="index.php"><span class="marca-selo">PS</span><span>Passaporte <strong>de Sabores</strong></span></a><h2>Bem-vindo de volta!</h2><p class="sub">Entre na sua conta para continuar sua jornada gastronômica.</p><form method="post"><div class="login-field"><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="seuemail@exemplo.com" autocomplete="email" required></div><div class="login-field"><label for="senha">Senha</label><div class="login-password-row"><input id="senha" name="senha" type="password" placeholder="Digite sua senha" autocomplete="current-password" required><button id="toggleSenha" type="button" aria-label="Mostrar senha">Mostrar</button></div></div><button class="login-submit" type="submit">Entrar</button><?php if($erro): ?><p class="login-feedback" role="alert"><?=htmlspecialchars($erro,ENT_QUOTES,'UTF-8')?></p><?php endif; ?></form><div class="login-links"><a href="recuperar-senha.php">Esqueci minha senha</a><a href="cadastro.php">Criar conta</a></div><a class="login-back" href="index.php">← Voltar para o site</a></section></main><script>const b=document.getElementById('toggleSenha');b?.addEventListener('click',()=>{const i=document.getElementById('senha');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Mostrar':'Ocultar';});</script></body></html>
